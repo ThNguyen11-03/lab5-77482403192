@@ -64,3 +64,4 @@ Smoke test khong bao gio thu: backpressure (resp_ready luon bang 1), gui yeu cau
 - Tren dang song:
 - Gia thuyet:
 - Xac nhan:
+Do phu: ...

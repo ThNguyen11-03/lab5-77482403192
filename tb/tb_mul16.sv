@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 // =============================================================
-// Testbench Lab 5 cho mul16 - KHUNG. Sinh vien viet cac phan TODO
-// theo tung buoc cua tai lieu Lab 5. Chay: make sim TB_TOP=tb_mul16
+// Testbench Lab 5 cho mul16. Chay: make sim TB_TOP=tb_mul16
 // =============================================================
 module tb_mul16;
     localparam int W    = 16;
@@ -64,6 +63,7 @@ module tb_mul16;
     logic           rst_truoc = 1'b1;
     logic           dang_tinh = 1'b0;   // dang cho ket qua cua yeu cau vua nhan
     int             cho = 0;            // so chu ky da cho
+    int             cov_bp = 0, cov_cho = 0, cov_b15 = 0, cov_zero = 0, cov_max = 0;
 
     always @(posedge clk) begin
         if (!rst) begin
@@ -95,7 +95,9 @@ module tb_mul16;
                 end
             end
 
-            // TODO (buoc 5): dem do phu (trong cung khoi always)
+            // Dem do phu
+            if (resp_valid && !resp_ready) cov_bp  = cov_bp + 1;
+            if (req_valid && !req_ready)   cov_cho = cov_cho + 1;
 
             // nhan ket qua
             if (resp_valid && resp_ready) begin
@@ -117,6 +119,9 @@ module tb_mul16;
                 wr = wr + 1;
                 cho = 0;
                 dang_tinh = 1'b1;
+                if (b[W-1])                           cov_b15  = cov_b15 + 1;
+                if (a == {W{1'b0}} || b == {W{1'b0}}) cov_zero = cov_zero + 1;
+                if (a == {W{1'b1}} && b == {W{1'b1}}) cov_max  = cov_max + 1;
             end
             giu_truoc = resp_valid && !resp_ready;
             p_truoc   = p;
@@ -156,7 +161,12 @@ module tb_mul16;
             t = t + 1;
         end
 
-        // TODO (buoc 5): in do phu va bao loi neu thieu
+        $display("Do phu: backpressure %0d, yeu cau phai cho %0d, b[15]=1 %0d, co so 0 %0d, 0xFFFF x 0xFFFF %0d",
+                 cov_bp, cov_cho, cov_b15, cov_zero, cov_max);
+        if (cov_bp == 0 || cov_cho == 0 || cov_b15 == 0 || cov_zero == 0 || cov_max == 0) begin
+            errors = errors + 1;
+            $display("LOI: THIEU DO PHU");
+        end
 
         if (n_gui != N + 8) begin
             errors = errors + 1;
